@@ -497,6 +497,26 @@ ${['warp', 'code', 'arc', 'ball'].map((k) => `@container style(--htp-core: ${k})
 @keyframes rock { 0%,100% { transform:rotate(-5deg); } 50% { transform:rotate(5deg); } }
 `;
 
+// Outside temperature at the location set in Home Assistant, used when no `outside` entity is chosen.
+// Asks open-meteo.com at most every 15 minutes, with the location rounded to 2 decimals.
+const GEO = { key: '', next: 0, value: null, cards: new Set() };
+function geoTemp(hass, card) {
+  const { latitude: lat, longitude: lon, unit_system: units } = hass.config || {};
+  if (typeof lat !== 'number' || typeof lon !== 'number' || (!lat && !lon)) return null;
+  GEO.cards.add(card);
+  const unit = units && units.temperature === '\u00B0F' ? 'fahrenheit' : 'celsius';
+  const key = `latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}&current=temperature_2m&temperature_unit=${unit}`;
+  if (GEO.key !== key) Object.assign(GEO, { key, next: 0, value: null });
+  if (Date.now() >= GEO.next) {
+    GEO.next = Date.now() + 15 * 60000;
+    fetch(`https://api.open-meteo.com/v1/forecast?${key}`, { referrerPolicy: 'no-referrer' })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => { if (GEO.key === key) { GEO.value = d.current.temperature_2m; GEO.cards.forEach((c) => { if (c.isConnected) c.hass = c._hass; else GEO.cards.delete(c); }); } })
+      .catch(() => { GEO.next = Date.now() + 5 * 60000; });
+  }
+  return GEO.value;
+}
+
 class HtpHudCard extends HTMLElement {
   setConfig(config) {
     this._config = { locks: [], people: [], ...config };
@@ -581,8 +601,8 @@ class HtpHudCard extends HTMLElement {
     if (!root) return;
     const st = (e) => hass.states[e];
     const num = (v) => (v === undefined || v === null || isNaN(parseFloat(v)) ? null : Math.round(parseFloat(v)));
-    const out = st(c.outside);
-    const outV = out ? num(out.state) : null;
+    const out = c.outside && st(c.outside);
+    const outV = num(!c.outside ? geoTemp(hass, this) : !out ? null : c.outside.startsWith('weather.') ? out.attributes.temperature : out.state);
     root.getElementById('out').textContent = outV === null ? '--' : `${outV}°`;
     const gc = c.climate_box || {}, gt = gc.temperature && st(gc.temperature), gh = root.getElementById('gh');
     gh.classList.toggle('show', !!gt);
