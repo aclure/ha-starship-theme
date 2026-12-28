@@ -526,7 +526,7 @@ class HtpHudCard extends HTMLElement {
       <ha-card>
         <div class="scan"></div><div class="sweep"></div>
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-        <button class="vac" id="vac" title="Vacation mode: tap twice to switch"><ha-icon icon="mdi:airplane"></ha-icon><span id="vact">Vacation</span></button>
+        <button class="vac" id="vac" title="House Sitter: tap twice to switch"><ha-icon icon="mdi:airplane"></ha-icon><span id="vact">Vacation</span></button>
         <div class="gh" id="gh" ><ha-icon icon="${(this._config.climate_box || {}).icon || 'mdi:thermometer'}"></ha-icon><div><div class="l">${(this._config.climate_box || {}).name || 'SENSOR'}</div><div class="t" id="ght">--</div></div><div class="kv" id="ghk"></div></div>
         <div class="wrap">
           <div class="core">${CORE_SVG}${THEME_CORES}<div class="coretext"><div class="v" id="out">--</div><div class="l">OUTSIDE</div></div></div>
@@ -542,7 +542,7 @@ class HtpHudCard extends HTMLElement {
     this._rendered = '';
     this.shadowRoot.getElementById('vac').addEventListener('click', (ev) => {
       ev.stopPropagation();
-      const ent = this._config.vacation;
+      const ent = this._sitter();
       if (!ent || !this._hass) return;
       if (!this._vacArm) {
         this._vacArm = true;
@@ -553,7 +553,7 @@ class HtpHudCard extends HTMLElement {
       }
       this._vacArm = false;
       clearTimeout(this._vacTimer);
-      this._hass.callService('input_boolean', 'toggle', { entity_id: ent });
+      this._hass.callService('switch', 'toggle', { entity_id: ent });
     });
     this.shadowRoot.getElementById('gh').addEventListener('click', () => {
       const e = (this._config.climate_box || {}).temperature;
@@ -578,8 +578,19 @@ class HtpHudCard extends HTMLElement {
     root.getElementById('date').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   }
 
+  // The House Sitter switch, or nothing when House Sitter is not installed.
+  _sitter() {
+    const ents = this._hass && this._hass.entities;
+    if (!ents || this._config.vacation === false) return undefined;
+    if (ents !== this._sitterIn) {
+      this._sitterIn = ents;
+      this._sitterId = Object.keys(ents).find((id) => id.startsWith('switch.') && ents[id].platform === 'house_sitter');
+    }
+    return this._sitterId;
+  }
+
   _vacUpdate() {
-    const root = this.shadowRoot, ent = this._config.vacation, b = root && root.getElementById('vac');
+    const root = this.shadowRoot, ent = this._sitter(), b = root && root.getElementById('vac');
     if (!b) return;
     const s = ent && this._hass && this._hass.states[ent];
     b.classList.toggle('show', !!s);
