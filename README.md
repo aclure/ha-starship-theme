@@ -12,6 +12,7 @@ Rounded color panels, capital letters and pill-shaped buttons, like the screens 
 
 - A recent Home Assistant. The gauges and button styles use CSS container style queries, so use an up-to-date browser or app.
 - Optional: [card-mod](https://github.com/thomasloven/lovelace-card-mod). It adds hover glow and restyles Home Assistant's own tiles in some themes.
+- Optional: [House Sitter](https://github.com/aclure/ha-house-sitter). It adds the **Vacation** button to the header card.
 - Optional: [Mushroom](https://github.com/piitaya/lovelace-mushroom). The themes include colors for its cards.
 
 ## Install
@@ -20,7 +21,16 @@ There are two parts: the **script** (cards and backgrounds) and the **theme file
 
 ### 1. The script
 
-**With HACS**
+**With the Marketplace** (recent Home Assistant)
+
+The Marketplace is HACS, now built into Home Assistant.
+
+1. Go to **Settings > Marketplace** and choose **Add from link**. If you don't see Marketplace in Settings, use the HACS steps below.
+2. Paste this repository's address and choose **Add**. The first time, Home Assistant asks you to connect a GitHub account: it shows a code to enter on GitHub.
+3. When it asks for the **Type**, choose **Dashboard**, not Theme, then **Add** again.
+4. Open **Starship theme** in the list and choose **Install**. The resource is added for you.
+
+**With HACS** (older Home Assistant)
 
 1. Open HACS, then the three-dot menu, then **Custom repositories**.
 2. Paste this repository's address, choose the type **Dashboard**, and add it.
@@ -33,7 +43,7 @@ There are two parts: the **script** (cards and backgrounds) and the **theme file
 
 ### 2. The theme file
 
-HACS does not copy this file, so do it by hand:
+The Marketplace and HACS do not copy this file, so do it by hand:
 
 1. Copy `themes/ha-starship-theme.yaml` to `/config/themes/ha-starship-theme.yaml`.
 2. Make sure `configuration.yaml` has these lines:
@@ -81,10 +91,12 @@ people:
 | `people` | List of people; shows Home, Away or the zone |
 | `work` | Optional zone names that should read "Work", such as `person.alex: Office` |
 | `alarm` | Alarm panel entity |
-| `vacation` | An `input_boolean`; adds a button that needs two taps to switch |
+| `vacation` | A **Vacation** button appears by itself if [House Sitter](https://github.com/aclure/ha-house-sitter) is installed. It needs two taps to switch House Sitter on or off. Set this to `false` to hide it |
 | `battery`, `battery_charging`, `battery_name` | Battery sensor, charging sensor and label, for a wall tablet for example |
 | `climate_box` | Optional second climate box, for a greenhouse or garage for example: `name`, `icon`, `temperature`, `humidity`, `battery`. Leave it out and the box is not shown |
 | `name` | Name used in the greeting; normally your own first name |
+
+> **Vacation button:** the header shows it only if the [House Sitter](https://github.com/aclure/ha-house-sitter) integration is installed. House Sitter makes your home look lived in while you are away. Without it there is no button, and everything else in the theme works the same. You don't have to set anything up in the card.
 
 ### Lights by room: `custom:htp-rooms-card`
 
