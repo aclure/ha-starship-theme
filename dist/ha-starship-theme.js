@@ -1297,7 +1297,7 @@ class HtpThemeCard extends HTMLElement {
     stage.style.textTransform = vars['htp-case'] || 'none'; stage.style.fontSynthesis = vars['htp-case'] ? 'none' : 'weight style small-caps';
     const hass = sampleHass(this._hass);
     const cards = [
-      { type: 'htp-hud-card', outside: 'p.out', climate: 'p.climate', locks: ['p.lock1', 'p.lock2'], people: [], climate_box: { name: 'GREENHOUSE', icon: 'mdi:greenhouse', temperature: 'p.gt', humidity: 'p.gh', battery: 'p.gb' } },
+      { type: 'htp-hud-card', outside: 'p.out', climate: 'p.climate', locks: ['p.lock1', 'p.lock2'], people: [] },
       { type: 'htp-rooms-card', title: 'Lights', icon: 'mdi:lightbulb-group', rooms: [['Kitchen', 'silverware-fork-knife'], ['Hall', 'door'], ['Office', 'desk'], ['Bedroom', 'bed'], ['Bath', 'bathtub'], ['Outside', 'home-outline']].map(([n, i], k) => ({ name: n, icon: 'mdi:' + i, entities: ['light.p' + k] })) },
     ];
     Promise.all(cards.map((c) => customElements.whenDefined(c.type))).then(() => {
