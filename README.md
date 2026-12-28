@@ -84,7 +84,7 @@ people:
 | `alarm` | Alarm panel entity |
 | `vacation` | An `input_boolean`; adds a button that needs two taps to switch |
 | `battery`, `battery_charging`, `battery_name` | Battery sensor, charging sensor and label, for a wall tablet for example |
-| `climate_box` | Extra box for another room or a greenhouse: `name`, `icon`, `temperature`, `humidity`, `battery` |
+| `climate_box` | Optional second climate box, for a greenhouse or garage for example: `name`, `icon`, `temperature`, `humidity`, `battery`. Leave it out and the box is not shown |
 | `name` | Name used in the greeting; normally your own first name |
 
 ### Lights by room: `custom:htp-rooms-card`
