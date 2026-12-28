@@ -65,7 +65,6 @@ The choice is saved in the browser, for each user, so changing the theme on a wa
 
 ```yaml
 type: custom:htp-hud-card
-outside: sensor.outdoor_temperature
 climate: climate.thermostat
 locks:
   - lock.front_door
@@ -76,7 +75,7 @@ people:
 
 | Option | What it does |
 |---|---|
-| `outside` | Temperature sensor shown in the round gauge |
+| `outside` | Optional. A temperature sensor or weather entity for the round gauge. Leave it out to use the current temperature at the location set in Home Assistant |
 | `climate` | Thermostat, for the Inside and HVAC readouts |
 | `locks` | List of locks; shows "Secured" or how many are unlocked |
 | `people` | List of people; shows Home, Away or the zone |
@@ -135,6 +134,7 @@ cards:
 
 ## Good to know
 
+- **Outside temperature:** without an `outside` entity, your browser asks [Open-Meteo](https://open-meteo.com) for it every 15 minutes and sends your Home Assistant location, rounded to about 1 km. Choose an `outside` entity and nothing is sent. Open-Meteo is free for non-commercial use.
 - **Fonts** come from Google Fonts, so each browser contacts Google when it loads them. Without internet access, the theme uses standard fonts.
 - **Colors** can be changed: they are the `htp-` values in the theme file.
 
